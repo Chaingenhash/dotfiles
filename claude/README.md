@@ -7,7 +7,7 @@ else in `~/.claude/` is runtime state (sessions, transcripts, caches,
 | File | What |
 |---|---|
 | `settings.json` | plugins + marketplaces, fullscreen TUI, `darky` theme, statusline, `pw-play` sound hooks on Stop/Notification, co-authored-by off |
-| `statusline.sh` | two-line statusline: context %, rate limits, prompt cache, cost, model/effort, cwd/branch/PR |
+| `statusline.sh` | responsive, wrapping statusline: model/effort, cwd/branch/PR, context %, prompt cache, rate limits, cost |
 | `settings.local.json` | machine-local permission allowlist |
 | `themes/darky.json` | dark theme with an orange accent |
 | `mods/md-preview/` | mod: `.md` paths in replies become links that open a rendered preview pane |
@@ -64,21 +64,30 @@ ln -s ~/.local/share/omarchy/default/omarchy-skill             ~/.claude/skills/
 
 ## Statusline
 
-`statusline.sh` reads the status JSON on stdin and prints two lines:
+`statusline.sh` reads the status JSON on stdin and prints one line when it fits,
+more when it does not:
 
 ```
-[CAVEMAN] · Opus 5 high think · @Explore · dev/portal-sibs · ⎇ main · #128/APPROVED
-ctx ███████░░░ 73% 146k/200k · cache warm 93% · 5h 31%(2h) 7d 76%(63h) · $1.23 1h15m +420/-77
+[CAVEMAN] · Opus 5 high think · @Explore · dev/portal-sibs · ⎇ main · #128/APPROVED · ctx ███████░░░ 73% 146k/200k · cache warm 93% · 5h 31%(2h) 7d 76%(63h) · $1.23 1h15m +420/-77
 ```
+
+It is responsive: Claude Code sets `COLUMNS` on every run, the script keeps
+`COLUMNS - 4` (the margin Claude Code adds, beyond which it cuts with `…`),
+packs the segments onto as many lines as the width needs (greedy, in display
+order, min gap 3) and spreads each line evenly across the width. Claude Code
+never wraps a statusline line itself. A resize alone does not re-run the script
+(Claude Code only cuts the stale line with `…`), so `settings.json` sets
+`statusLine.refreshInterval: 1` and the layout re-fits within ~1 s.
 
 - **ctx** — `context_window.used_percentage` (already 0–100), bar recoloured at
-  50 / 75 / 90. The early warning before auto-compact.
+  50 / 75 / 90, 20 cells on wide terminals (≥140 cols), 10 otherwise. The early
+  warning before auto-compact.
 - **cache** — `prompt_cache.warm` + `hit_ratio`. A cold cache is why a session
   suddenly costs more and answers slower.
 - **5h / 7d / op / lim** — `rate_limits.*.utilization`, a 0–1 fraction
   (`YKt(e) = round(e*1000)/10` in the binary), with time to reset; the reset is
   hidden when it is further out than a week.
-- **model line** — `display_name`, `effort.level`, `thinking.enabled`,
+- **model** — `display_name`, `effort.level`, `thinking.enabled`,
   `fast_mode` (orange: it changes behaviour), `agent.name` when a subagent runs.
 - **cost** — `total_cost_usd`, session duration, lines added/removed.
 
