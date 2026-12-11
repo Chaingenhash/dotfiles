@@ -15,7 +15,14 @@ else in `~/.claude/` is runtime state (sessions, transcripts, caches,
 ## Plugins
 
 Declared in `settings.json` and reinstalled by Claude Code on first run:
-`caveman`, `superpowers`, `ui-ux-pro-max`, `frontend-design`.
+`caveman`, `superpowers`, `ui-ux-pro-max`, `frontend-design`, `claude-code-wakatime`.
+
+`claude-code-wakatime` needs an API key in `~/.wakatime.cfg` (not tracked):
+
+```ini
+[settings]
+api_key = waka_...
+```
 
 ## Mods
 
