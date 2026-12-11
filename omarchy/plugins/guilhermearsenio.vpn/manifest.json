@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "guilhermearsenio.vpn",
+  "name": "VPN",
+  "version": "0.1.0",
+  "author": "Guilherme Arsénio",
+  "license": "MIT",
+  "description": "List the configured VPNs, connect and disconnect, and enter a 2FA token where one is required.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "Panel.qml" },
+  "barWidget": {
+    "displayName": "VPN",
+    "description": "VPN state, connect/disconnect, 2FA token entry.",
+    "category": "Network",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": { "refreshIntervalSec": 5, "idleRefreshIntervalSec": 30 },
+    "schema": [
+      { "key": "refreshIntervalSec", "type": "integer", "label": "Refresh interval while open (seconds)", "min": 2, "max": 60, "step": 1, "defaultValue": 5 },
+      { "key": "idleRefreshIntervalSec", "type": "integer", "label": "Refresh interval while closed (seconds)", "min": 5, "max": 600, "step": 5, "defaultValue": 30 }
+    ]
+  }
+}

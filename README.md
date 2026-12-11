@@ -120,6 +120,11 @@ the windows have spawned. Nothing is pinned afterwards. Requires `jq`.
   state dir, so the recent-repos popup only ever lists that project. Run
   `lg -h` for the full contract. Supersedes the old `lg=lazygit` alias —
   unknown arguments are passed straight through.
+- **omarchy shell** (Omarchy 4) — `omarchy/plugins/ginger_carrot.audio`, a
+  clone of the stock audio panel with a per-app output dropdown (see its
+  README; needs `omarchy restart shell` after edits); `guilhermearsenio.vpn`
+  bar widget; cpu/gpu/mem bar scripts. Bar layout in
+  `hosts/desktop/omarchy/shell.json` (nvidia gpu module).
 - **claude code** — plugin set, hooks, theme; see `claude/README.md`.
 - **opencode** — plugin pins (gemini-auth, superpowers).
 - **misc** — btop layout, lazygit nerd fonts v3, mise toolchain pins,

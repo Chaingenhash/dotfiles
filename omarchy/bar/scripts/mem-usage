@@ -1,0 +1,6 @@
+#!/bin/bash
+# Memory usage %, Waybar-style JSON for the Omarchy bar.
+read -r total used <<<"$(free -m | awk '/^Mem:/ {print $2, $3}')"
+pct=$((used * 100 / total))
+fmt_g() { printf '%d.%d' $(( $1 / 1024 )) $(( ($1 % 1024) * 10 / 1024 )); }
+printf '{"text":"󰘚 %d%%","tooltip":"RAM %sG / %sG"}\n' "$pct" "$(fmt_g "$used")" "$(fmt_g "$total")"

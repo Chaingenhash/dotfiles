@@ -1,0 +1,15 @@
+#!/bin/bash
+# CPU usage % since last call (delta of /proc/stat), Waybar-style JSON for the Omarchy bar.
+state="${XDG_RUNTIME_DIR:-/tmp}/omarchy-bar-cpu.state"
+read -r _ user nice system idle iowait irq softirq steal _ </proc/stat
+total=$((user + nice + system + idle + iowait + irq + softirq + steal))
+busy=$((total - idle - iowait))
+pct=0
+if [[ -f $state ]]; then
+  read -r ptotal pbusy <"$state"
+  dt=$((total - ptotal))
+  ((dt > 0)) && pct=$(( (busy - pbusy) * 100 / dt ))
+fi
+printf '%s %s\n' "$total" "$busy" >"$state"
+load=$(cut -d' ' -f1-3 /proc/loadavg)
+printf '{"text":"󰍛 %d%%","tooltip":"CPU %d%%  load %s"}\n' "$pct" "$pct" "$load"

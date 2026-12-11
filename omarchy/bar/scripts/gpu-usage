@@ -1,0 +1,5 @@
+#!/bin/bash
+# NVIDIA GPU utilization %, Waybar-style JSON for the Omarchy bar.
+out=$(nvidia-smi --query-gpu=utilization.gpu,memory.used,memory.total,temperature.gpu --format=csv,noheader,nounits 2>/dev/null) || { echo '{"text":"󰢮 --"}'; exit 0; }
+IFS=', ' read -r util vused vtotal temp <<<"$out"
+printf '{"text":"󰢮 %d%%","tooltip":"GPU %d%%  VRAM %dMiB / %dMiB  %d°C"}\n' "$util" "$util" "$vused" "$vtotal" "$temp"

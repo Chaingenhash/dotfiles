@@ -1,0 +1,81 @@
+#!/bin/bash
+# stream-move <stream-node-id> <sink-node-id|default>
+#
+# Pin a PipeWire playback stream to a sink, or unpin it so it follows the
+# default output again. Pinning writes `target.object` (the sink's
+# object.serial) into the default metadata for the stream node, which is what
+# WirePlumber's linking script consults first. Unpinning deletes the key —
+# never sets it to -1, since -1 means "no target" and blocks the fallback.
+#
+# Source with STREAM_MOVE_NO_MAIN=1 to load the functions without running.
+
+set -euo pipefail
+
+usage() {
+  echo "Usage: stream-move <stream-node-id> <sink-node-id|default>" >&2
+  exit 1
+}
+
+# `pw-dump <id>` matches on object.serial too, so a port can ride along with
+# the node; select the object whose global id is the one asked for.
+node_prop() {
+  pw-dump "$1" 2>/dev/null | jq -r --argjson id "$1" --arg key "$2" \
+    '.[] | select(.id == $id and .type == "PipeWire:Interface:Node") | .info.props[$key] // empty'
+}
+
+node_class() { node_prop "$1" "media.class"; }
+node_serial() { node_prop "$1" "object.serial"; }
+
+# Sinks the panel offers include Audio/Duplex nodes (pro-audio profile).
+sink_class_ok() {
+  [[ ${1:-} =~ ^Audio/(Sink|Duplex)$ ]]
+}
+
+unpin_stream() {
+  local stream_id=$1
+  pw-metadata -n default -d "$stream_id" target.object >/dev/null
+  pw-metadata -n default -d "$stream_id" target.node >/dev/null
+}
+
+pin_stream() {
+  local stream_id=$1 serial=$2
+  pw-metadata -n default "$stream_id" target.object "$serial" Spa:Id >/dev/null
+  pw-metadata -n default -d "$stream_id" target.node >/dev/null
+  # The stream can vanish between the caller's check and the write; do not
+  # leave a pin behind for a dead id.
+  if [[ -z $(node_class "$stream_id") ]]; then
+    pw-metadata -n default -d "$stream_id" target.object >/dev/null
+  fi
+}
+
+main() {
+  [[ $# -eq 2 ]] || usage
+  local stream_id=$1 target=$2
+
+  [[ $stream_id =~ ^[0-9]+$ ]] || usage
+  [[ $(node_class "$stream_id") == "Stream/Output/Audio" ]] || {
+    echo "stream-move: $stream_id is not a playback stream" >&2
+    exit 1
+  }
+
+  if [[ $target == default ]]; then
+    unpin_stream "$stream_id"
+    exit 0
+  fi
+
+  [[ $target =~ ^[0-9]+$ ]] || usage
+  sink_class_ok "$(node_class "$target")" || {
+    echo "stream-move: $target is not a sink" >&2
+    exit 1
+  }
+
+  local serial
+  serial=$(node_serial "$target")
+  [[ -n $serial ]] || { echo "stream-move: no object.serial for sink $target" >&2; exit 1; }
+
+  pin_stream "$stream_id" "$serial"
+}
+
+if [[ -z ${STREAM_MOVE_NO_MAIN:-} ]]; then
+  main "$@"
+fi
