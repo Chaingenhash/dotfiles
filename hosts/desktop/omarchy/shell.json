@@ -1,19 +1,44 @@
 {
   "bar": {
-    "centerAnchor": "omarchy.clock",
     "layout": {
       "center": [
         {
-          "id": "omarchy.indicators"
-        },
-        {
-          "id": "omarchy.clock",
           "format": "ddd d MMM HH:mm",
           "formatAlt": "d MMMM 'W'ww yyyy",
+          "id": "omarchy.clock",
           "verticalFormat": "HH\n—\nmm"
-        },
+        }
+      ],
+      "centerBegin": [
         {
-          "id": "omarchy.keyboard-layout"
+          "id": "omarchy.indicators"
+        }
+      ],
+      "centerEnd": [
+        {
+          "cities": [
+            {
+              "name": "Lisbon",
+              "zone": "Europe/Lisbon"
+            },
+            {
+              "name": "Dubai",
+              "zone": "Asia/Dubai"
+            },
+            {
+              "name": "Tokyo",
+              "zone": "Asia/Tokyo"
+            },
+            {
+              "name": "Los Angeles",
+              "zone": "America/Los_Angeles"
+            },
+            {
+              "name": "New York",
+              "zone": "America/New_York"
+            }
+          ],
+          "id": "omarchy.elsewhen"
         },
         {
           "id": "omarchy.weather"
@@ -27,12 +52,15 @@
           "id": "omarchy.menu"
         },
         {
-          "id": "omarchy.workspaces"
+          "id": "ginger_carrot.workspaces"
         }
       ],
       "right": [
         {
           "id": "omarchy.tray"
+        },
+        {
+          "id": "omarchy.keyboard-layout"
         },
         {
           "id": "omarchy.agents"
@@ -47,28 +75,31 @@
           "id": "omarchy.network"
         },
         {
+          "id": "omarchy.mv7plus"
+        },
+        {
           "id": "ginger_carrot.audio"
         },
         {
-          "id": "cpu",
-          "type": "command",
           "exec": "~/.config/omarchy/bar/scripts/cpu-usage",
+          "id": "cpu",
           "interval": 3,
-          "onClick": "omarchy-launch-or-focus-tui btop"
+          "onClick": "omarchy-launch-or-focus-tui btop",
+          "type": "command"
         },
         {
-          "id": "gpu",
-          "type": "command",
           "exec": "~/.config/omarchy/bar/scripts/gpu-usage",
+          "id": "gpu",
           "interval": 3,
-          "onClick": "omarchy-launch-or-focus-tui btop"
+          "onClick": "omarchy-launch-or-focus-tui btop",
+          "type": "command"
         },
         {
-          "id": "mem",
-          "type": "command",
           "exec": "~/.config/omarchy/bar/scripts/mem-usage",
+          "id": "mem",
           "interval": 5,
-          "onClick": "omarchy-launch-or-focus-tui btop"
+          "onClick": "omarchy-launch-or-focus-tui btop",
+          "type": "command"
         },
         {
           "id": "omarchy.monitor"
@@ -76,10 +107,14 @@
         {
           "id": "omarchy.power"
         }
-      ]
+      ],
+      "tray": []
     },
     "position": "top",
     "transparent": true
+  },
+  "dock": {
+    "visibility": "off"
   },
   "idle": {
     "lock": 300,
